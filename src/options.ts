@@ -262,9 +262,10 @@ async function init() {
                 textChangeResetButton.addEventListener("click", () => {
                     if (!confirm(chrome.i18n.getMessage("areYouSureReset"))) return;
 
-                    Config.config[option] = Config.syncDefaults[option];
+                    // Removing the option falls back to the default without storing a managed value as the user's choice
+                    delete Config.config[option];
 
-                    textChangeInput.value = Config.config[option];
+                    textChangeInput.value = Config.syncDefaults[option];
                 });
 
                 break;

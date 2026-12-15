@@ -175,13 +175,24 @@ interface SBStorage {
 
 class ConfigClass extends ProtoConfig<SBConfig, SBStorage> {
     resetToDefault() {
-        chrome.storage.sync.set({
-            ...this.syncDefaults,
+        const preserved = {
             userID: this.config.userID,
             minutesSaved: this.config.minutesSaved,
             skipCount: this.config.skipCount,
             sponsorTimesContributed: this.config.sponsorTimesContributed
+        };
+
+        chrome.storage.sync.set({
+            ...this.getUnmanagedSyncDefaults(),
+            ...preserved
         });
+
+        // Managed options fall back to the managed value instead of being stored,
+        // so that they keep following the policy and don't sync to other devices
+        const managedKeys = [...this.managedSyncKeys].filter((key) => !(key in preserved));
+        if (managedKeys.length > 0) {
+            chrome.storage.sync.remove(managedKeys);
+        }
 
         chrome.storage.local.set({
             ...this.localDefaults,

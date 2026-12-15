@@ -119,8 +119,10 @@ chrome.runtime.onInstalled.addListener(function () {
 
         // If there is no userID, then it is the first install.
         if (!userID && !Config.local.alreadyInstalled){
-            //open up the install page
-            chrome.tabs.create({url: chrome.runtime.getURL("/help/index.html")});
+            // Open up the install page, unless an administrator has already configured the extension
+            if (!Config.isManaged()) {
+                chrome.tabs.create({url: chrome.runtime.getURL("/help/index.html")});
+            }
 
             //generate a userID
             const newUserID = generateUserID();
